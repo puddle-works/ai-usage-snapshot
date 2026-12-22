@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/ai-usage-snapshot",
+  "version": "2026.12.22.1",
+  "reviewedAt": "2026-12-22T20:59:40Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "Ran labels shaped like keys, emails and the signed-in name: whole keys, sk- style shortened keys and the name are hidden. Low: a shortened key without a listed prefix, or the name with two spaces, stays. A failing amp with a name, email and key planted left none in records or logs."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "Both methods now log on completion, with counts or the snapshot's time only. Checked by running both, with and without a snapshot."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "Nothing left with no reset is not readable after the age limit, and a failure after the signed-in line is no longer called signed out; both run. Low: an allowance of amount 0 is not aged, and a periods entry named Amp gives a dropped provider the wrong reason."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "51 tests pass, eight of them new and covering the round 1 findings. Every test named in acceptance.json exists once and checks its criterion. An amount of 0 asked about after the age limit has no test."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "Carried from round 1: Each run writes one snapshot at the end; an unreadable run keeps the readings later paces need. Nothing outside swamp is changed."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "na",
+      "note": "Carried from round 1: No HTTP calls. Amp's text is matched strictly and unknown wording is not readable; one real run was fully recognised."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "Carried from round 1: Ran a stand-in amp that hangs with a child process: stopped at 30 seconds and the timer is cleared. No files are opened. This round changes only the name of one environment variable there."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "No home path, real name or key in the changed lines. Carried from round 1: No home paths, real names or keys found; examples are invented. The README and recipe link to a 127.0.0.1 address that readers can't open."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "The changes add no stored field, and a provider named Amp is refused before amp runs. Carried from round 1: Plain z.object and strictObject, no passthrough. Every written field is in its schema and the reverse."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "Carried from round 1: result is kept for 365 days and answer for 5 versions, as planned."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "Carried from round 1: Read-only; it manages no resource."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "Carried from round 1: No method changes anything outside swamp."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "Carried from round 1: run writes only result and latest writes only answer, each with its own name."
+    },
+    {
+      "id": "data-access",
+      "verdict": "pass",
+      "note": "Carried from round 1: Uses readResource for its own snapshot and readModelData for other behaviors; no direct repository access."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "na",
+      "note": "Carried from round 1: First version."
+    }
+  ]
+}
