@@ -1,0 +1,30 @@
+id: 180ce101-c60c-4fbe-aa50-efaff9a4e80c
+name: "@puddleworks/ai-usage-snapshot-recipe"
+description: "Answer \"ai usage pace\" from the latest stored snapshot."
+version: 1
+tags:
+  maxReruns: "3"
+  maxWallClock: "1m"
+  puddlerouterRecipe: '{"id":"ai-usage-pace","extension":"@puddleworks/ai-usage-snapshot","pattern":"^ai usage pace(?: ?[?.!]+)?$","dataName":"answer","inputs":{},"each":{"path":"items","line":"{text}"},"template":"{lines}","empty":"No AI usage snapshot has been taken yet.","source":{"url":"http://127.0.0.1:3002/requests/3f5f747f-22e1-44a1-a06d-1eb5d11a1803","version":1}}'
+
+inputs:
+  type: object
+  properties: {}
+  required: []
+
+jobs:
+  - name: main
+    description: "Answer once from the latest stored snapshot."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: latest
+        description: "Each provider's remaining allowance, reset time and continue, slow down or switch, from the latest snapshot. It reads no provider and calls no model."
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: ai-usage-snapshot-model
+          methodName: latest
+          inputs: {}

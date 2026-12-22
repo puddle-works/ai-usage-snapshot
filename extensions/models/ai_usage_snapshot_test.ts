@@ -24,9 +24,9 @@ const REQUIRED = {};
  * Tests of the real behaviour call `run` with working settings of their own.
  */
 const SETTINGS: GlobalArgs = {
-  periods: "example",
-  providers: "example",
-  maxAgeHours: "example",
+  periods: "[]",
+  providers: "[]",
+  maxAgeHours: "24",
 };
 
 Deno.test("model type matches the app spec", () => {
@@ -41,8 +41,12 @@ Deno.test("run arguments apply the specification defaults", () => {
   assertEquals(RunArgsSchema.parse(REQUIRED), {});
 });
 
-Deno.test("every setting must be set", () => {
-  assertEquals(GlobalArgsSchema.safeParse({}).success, false);
+Deno.test("every setting has a default", () => {
+  assertEquals(GlobalArgsSchema.parse({}), {
+    periods: "",
+    providers: "",
+    maxAgeHours: "24",
+  });
   assertEquals(GlobalArgsSchema.safeParse(SETTINGS).success, true);
 });
 

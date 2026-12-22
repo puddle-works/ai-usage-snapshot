@@ -4,7 +4,10 @@ version: "2026.12.22.1"
 description: "Read each configured AI provider's remaining allowance and reset time, store them as one dated snapshot, and compare each with the share that should be left by now to say continue, slow down or switch, without changing any provider or calling a model."
 repository: "https://github.com/puddle-works/ai-usage-snapshot"
 license: MIT
-visibility: private
+visibility: public
+labels:
+  - puddlerouter-recipe
+  - effects-read
 additionalFiles:
   - README.md
   - LICENSE
@@ -13,3 +16,4 @@ models:
   - ai_usage_snapshot.ts
 workflows:
   - workflow-ai-usage-snapshot.yaml
+  - workflow-ai-usage-snapshot-recipe.yaml
