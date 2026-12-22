@@ -1,0 +1,95 @@
+{
+  "format": "puddleworks.dev/outcome-spec/v1",
+  "request": {
+    "id": "3f5f747f-22e1-44a1-a06d-1eb5d11a1803",
+    "title": "Snapshot AI allowances and compare them with a pacing line",
+    "initialDescription": "Reads the remaining quota and reset times for Claude, Amp, OpenCode Go and other providers and stores a dated snapshot. Compares each with a budget line to say whether to continue, pause or switch models.",
+    "currentProcess": "Done by hand in agent sessions, with amp usage and provider pages.",
+    "url": "http://127.0.0.1:3002/requests/3f5f747f-22e1-44a1-a06d-1eb5d11a1803"
+  },
+  "specification": {
+    "version": 1,
+    "kind": "app",
+    "problemStatement": "I keep checking how much AI allowance is left before starting work: Amp credits and usage, Claude's weekly subscription allowance, OpenCode Go and others. I run amp usage --details, get_usage and provider pages by hand in most sessions, then decide whether to carry on, pause or switch model. Nothing records the readings, so I can't see the pace.",
+    "desiredOutcome": "A swamp behavior, @puddleworks/ai-usage-snapshot, that reads each configured provider's remaining allowance and reset time, stores a dated snapshot, and compares each with a pacing line (the share of the allowance that should be left by now in its period) to say continue, slow down or switch. It changes nothing. A recipe answers \"ai usage pace\" from the latest snapshot without calling a model.",
+    "scope": {
+      "in": [
+        "Amp usage and credits from the signed-in amp CLI",
+        "Other providers through swamp behaviors already installed for them, named in settings (for example @owonwo/opencode-go-usage)",
+        "A pacing line per provider: its allowance period and reset time, from settings",
+        "A dated snapshot per run, and the change since the previous one",
+        "A verdict per provider: continue, slow down or switch"
+      ],
+      "out": [
+        "Changing model routing or provider connections (see #595)",
+        "Changing the setting that blocks Amp-billed inference",
+        "Buying or topping up credits"
+      ]
+    },
+    "constraints": [
+      "Read-only",
+      "Never shows or stores a credential",
+      "A provider whose numbers can't be read is reported as not readable, never as zero",
+      "Answered without calling any model"
+    ],
+    "assumptions": [
+      "The amp CLI is signed in on the machine that runs it"
+    ],
+    "acceptanceCriteria": [
+      {
+        "id": "AC1",
+        "text": "A run stores a dated snapshot with each configured provider's remaining allowance and reset time"
+      },
+      {
+        "id": "AC2",
+        "text": "Each provider gets a verdict: continue when it is at or above its pacing line, slow down when below, switch when it would run out before reset at the current pace"
+      },
+      {
+        "id": "AC3",
+        "text": "A provider that can't be read is listed as not readable with the reason"
+      },
+      {
+        "id": "AC4",
+        "text": "The second run reports the change in each provider since the first"
+      },
+      {
+        "id": "AC5",
+        "text": "Asked \"ai usage pace\", it answers from the latest snapshot: each provider's remaining allowance, reset time and verdict"
+      }
+    ],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "ai usage pace",
+          "answer": "Each provider's remaining allowance, reset time and continue, slow down or switch, from the latest snapshot."
+        }
+      ],
+      "pieces": [],
+      "whenEmpty": "No AI usage snapshot has been taken yet.",
+      "candidateExtensions": []
+    },
+    "effects": {
+      "kind": "read",
+      "changes": []
+    },
+    "risk": "low",
+    "complexity": "large"
+  },
+  "agreement": {
+    "agreedBy": {
+      "name": "owner",
+      "email": ""
+    },
+    "agreedAt": "2026-12-22T19:03:08.740Z",
+    "specHash": "767faaa71e08234c06b77a8d1520a65ddabac791d361baf8793b63c6468e2d90"
+  },
+  "participants": [
+    {
+      "role": "outcome_owner",
+      "name": "owner",
+      "email": ""
+    }
+  ],
+  "openQuestions": [],
+  "exportedAt": "2026-12-22T19:40:24.492Z"
+}

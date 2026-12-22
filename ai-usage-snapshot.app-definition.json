@@ -1,0 +1,23 @@
+{
+  "apiVersion": "puddleworks.dev/app-definition/v1",
+  "kind": "AppDefinition",
+  "extension": "@puddleworks/ai-usage-snapshot",
+  "workflow": "@puddleworks/ai-usage-snapshot",
+  "settings": [
+    {
+      "name": "periods",
+      "description": "Pacing lines for allowances whose source gives no period or reset, as a JSON list: the allowance's name, its full amount, its period (such as 7d or month) and when it resets. Empty means only the periods the sources give.",
+      "sensitive": false
+    },
+    {
+      "name": "providers",
+      "description": "Other providers, as a JSON list: a name, the installed swamp behavior and stored record to read, and for each allowance its period and the fields holding the share used or left and the reset time. Empty means only what the amp CLI lists.",
+      "sensitive": false
+    },
+    {
+      "name": "maxAgeHours",
+      "description": "How old a provider's reading may be before it counts as not readable. Default 24.",
+      "sensitive": false
+    }
+  ]
+}
