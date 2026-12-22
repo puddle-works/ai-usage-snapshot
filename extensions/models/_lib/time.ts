@@ -44,16 +44,32 @@ export function periodLength(period: Period, resetsAt: string): number {
 
 /** The first reset after `now`, whole periods before or after the date given. */
 export function nextReset(anchor: string, period: Period, now: Date): string {
+  return periodAt(anchor, period, now).resetsAt;
+}
+
+/** The period `now` is in: its end, and its length from the reset before it. */
+export function periodAt(
+  anchor: string,
+  period: Period,
+  now: Date,
+): { resetsAt: string; lengthMs: number } {
   const start = new Date(anchor);
   const gap = now.getTime() - start.getTime();
   if ("ms" in period) {
     const steps = Math.floor(gap / period.ms) + 1;
-    return new Date(start.getTime() + steps * period.ms).toISOString();
+    return {
+      resetsAt: new Date(start.getTime() + steps * period.ms).toISOString(),
+      lengthMs: period.ms,
+    };
   }
   // Start a little early, then step from the date given, so the 31st stays so.
   let k = Math.floor(gap / (31 * DAY)) - 2;
   while (addMonths(start, k) <= now) k++;
-  return addMonths(start, k).toISOString();
+  const end = addMonths(start, k);
+  return {
+    resetsAt: end.toISOString(),
+    lengthMs: end.getTime() - addMonths(start, k - 1).getTime(),
+  };
 }
 
 /** An ISO date or date and time as an ISO instant in UTC; null if it isn't one. */

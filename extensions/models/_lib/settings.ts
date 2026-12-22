@@ -55,6 +55,9 @@ const ProvidersSchema = z.array(
 ).refine(
   (list) => new Set(list.map((p) => p.name)).size === list.length,
   "has two providers with the same name",
+).refine(
+  (list) => !list.some((p) => p.name === "Amp"),
+  "can't name a provider Amp",
 );
 
 /** One entry of the `periods` setting. */

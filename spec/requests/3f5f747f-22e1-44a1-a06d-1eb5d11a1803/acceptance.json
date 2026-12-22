@@ -1,0 +1,66 @@
+{
+  "criteria": [
+    {
+      "id": "AC1",
+      "tests": [
+        "AC1: a run stores a dated snapshot with every provider's allowance and reset"
+      ]
+    },
+    {
+      "id": "AC2",
+      "tests": [
+        "AC2: at or above the line is continue, below it slow down",
+        "AC2: above the line is continue, however fast the pace",
+        "AC2: below the line and used up before the reset at this pace is switch",
+        "AC2: below the line at a pace that lasts is slow down",
+        "AC2: readings too close, a drop of a point, or a new period give no pace",
+        "AC2: a top-up starts the pace afresh, even one between two readings",
+        "AC2: nothing left is switch while the reset is ahead, at any age",
+        "AC2: an ended period is not readable, even with nothing left",
+        "AC2: a reading from before the period began is not readable",
+        "AC2: a pause still to end is switch, one that has ended is ignored",
+        "AC2: a balance has no pacing line unless the settings give one",
+        "AC2: a provider takes the strictest of its allowances",
+        "pace: a 5-hour limit read hourly gets one",
+        "pace: a weekly limit read every 24 hours and 5 minutes gets one",
+        "pace: a weekly limit read every 12 hours with ages in hours uses the reading a day back",
+        "pace: ages in hours are too coarse for a 5-hour limit",
+        "pace: a monthly allowance read every 10 minutes gets one, and keeps 200 readings at most",
+        "AC2: a month that ends on a short month's last day has its real length",
+        "AC2: a tier with no orb hours at all is judged by its agent usage"
+      ]
+    },
+    {
+      "id": "AC3",
+      "tests": [
+        "AC3: amp missing, signed out, failing or too slow is not readable, with every provider it gave before",
+        "AC3: a gap of unreadable snapshots keeps the readings a pace needs",
+        "AC3: usage unavailable and unknown wording are not readable, never zero",
+        "AC3: a reading that may be older than the limit is not readable",
+        "AC3: another behavior's record that is missing or doesn't fit is not readable, by field name only",
+        "AC3: one unreadable allowance is named beside the provider's verdict",
+        "a period for something no source lists is reported",
+        "AC3: nothing left with no known reset is not readable once it is old",
+        "AC3: a failure after amp names who is signed in isn't called signed out"
+      ]
+    },
+    {
+      "id": "AC4",
+      "tests": [
+        "AC4: the second run gives each provider's change since the first",
+        "AC4: two entries with the same name are numbered and get no change or pace"
+      ]
+    },
+    {
+      "id": "AC5",
+      "tests": [
+        "AC5: the answer gives each provider's allowance, reset and verdict",
+        "AC5: below the line with one reading, the answer says the pace isn't known",
+        "AC5: asking after a reset, a pause or the age limit judges again",
+        "AC5: nothing left stays switch for a limit, but not for a balance days later",
+        "AC5: with no snapshot the answer has no item, and asking runs nothing",
+        "AC5: the recipe answers the agreed phrase and nothing near it"
+      ]
+    }
+  ]
+}

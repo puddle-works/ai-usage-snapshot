@@ -46,6 +46,10 @@ export class World {
   ampRuns = 0;
   /** Which behaviors were read. */
   reads: string[] = [];
+  /** What the methods logged. */
+  logs: string[] = [];
+  /** How far the clock moves each time it is read. */
+  tickMs = 0;
   /** Every write, as spec name and data. */
   writes: { spec: string; data: Json }[] = [];
   private stored = new Map<string, Json>();
@@ -55,7 +59,8 @@ export class World {
 
   private async at(time: string, method: "run" | "latest"): Promise<Json> {
     const before = { ...behaviour };
-    behaviour.now = () => new Date(time);
+    let clock = Date.parse(time) - this.tickMs;
+    behaviour.now = () => new Date(clock += this.tickMs);
     behaviour.amp = () => {
       this.ampRuns++;
       return Promise.resolve(
@@ -74,6 +79,11 @@ export class World {
     try {
       await model.methods[method].execute({}, {
         globalArgs,
+        logger: {
+          info: (message: string, data?: Record<string, unknown>) => {
+            this.logs.push(`${message} ${JSON.stringify(data)}`);
+          },
+        },
         writeResource: (spec: string, name: string, data: Json) => {
           // Stored as JSON, as swamp does.
           const copy = JSON.parse(JSON.stringify(data));

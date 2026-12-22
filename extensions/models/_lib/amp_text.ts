@@ -44,14 +44,34 @@ function readAge(words: string | undefined, now: Date): Age {
   };
 }
 
-/** A label safe to store: one line, and no email or key in it. */
-export function safeLabel(label: string): string {
-  return label
+/** The name and login on amp's "Signed in as" line, to keep out of labels. */
+function signedIn(stdout: string): string[] {
+  const m = /^Signed in as (.+?)(?: \(([^()]*)\))?\s*$/m.exec(stdout);
+  return [m?.[1], m?.[2]].filter((n): n is string => !!n && n.length > 2);
+}
+
+/** A label safe to store: one line, with no email, key or account name in it. */
+export function safeLabel(label: string, names: string[] = []): string {
+  let safe = label;
+  for (const name of names) {
+    const exact = name.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+    safe = safe.replace(
+      new RegExp(`(?<![\\p{L}\\p{N}])${exact}(?![\\p{L}\\p{N}])`, "giu"),
+      "hidden",
+    );
+  }
+  return safe
     // deno-lint-ignore no-control-regex
     .replace(/[\u0000-\u001f\u007f-\u009f\s]+/g, " ")
     .replace(/\S+@\S+/g, "hidden")
-    .replace(/\b[A-Za-z]{2,10}[-_][A-Za-z0-9_-]{12,}/g, "hidden")
-    .replace(/[A-Za-z0-9_-]{24,}/g, "hidden")
+    // Known key prefixes, whole or shortened.
+    .replace(
+      /\b(?:sk|pk|rk|sgamp|gh[a-z]|github_pat|xox[a-z]|glpat)[-_]\S+/gi,
+      "hidden",
+    )
+    // Long runs with a digit in them, and very long ones without.
+    .replace(/(?=[A-Za-z_-]*\d)[A-Za-z0-9_-]{16,}/g, "hidden")
+    .replace(/[A-Za-z0-9_]{24,}/g, "hidden")
     .trim()
     .slice(0, 60);
 }
@@ -192,6 +212,7 @@ function connection(name: string, text: string, now: Date): RawProvider {
 /** Every entry in what `amp usage` printed, up to its first `## ` heading. */
 export function readAmpText(stdout: string, now: Date): RawProvider[] {
   const found: RawProvider[] = [];
+  const names = signedIn(stdout);
   for (const line of stdout.split(/^## /m)[0].split(/\r?\n/)) {
     const m = /^\*\*(.+?):\*\* (.*)$/.exec(line.trim());
     if (!m) continue;
@@ -207,8 +228,8 @@ export function readAmpText(stdout: string, now: Date): RawProvider[] {
     } else if (label.startsWith("Workspace ")) {
       found.push(credits("Amp workspace credits", text, now));
     } else if (linked) {
-      const kind = safeLabel(linked[1]);
-      const own = safeLabel(linked[2] ?? "");
+      const kind = safeLabel(linked[1], names);
+      const own = safeLabel(linked[2] ?? "", names);
       found.push(
         connection(own && own !== kind ? `${kind} (${own})` : kind, text, now),
       );
@@ -230,7 +251,8 @@ export function ampProblem(result: AmpResult): string | null {
   }
   if (result.code !== 0) {
     return /log ?in|sign(?:ed)? ?in|unauthori[sz]ed|not authenticated/i.test(
-        result.stderr + result.stdout,
+        // That line only says who is signed in.
+        result.stderr + result.stdout.replace(/^Signed in as .*$/m, ""),
       )
       ? "amp is not signed in"
       : "amp usage failed";

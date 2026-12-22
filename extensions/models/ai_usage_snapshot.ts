@@ -33,13 +33,12 @@
  * @module
  */
 import { z } from "npm:zod@4";
-import { type Amp, realAmp } from "./_lib/amp_cli.ts";
+import { type Amp, type AmpResult, realAmp } from "./_lib/amp_cli.ts";
 import { readAmp } from "./_lib/amp_text.ts";
 import { answerText } from "./_lib/answer.ts";
 import { readProviders, type ReadRecords } from "./_lib/records.ts";
 import { readSettings } from "./_lib/settings.ts";
 import { ItemSchema, takeSnapshot } from "./_lib/snapshot.ts";
-import type { RawProvider } from "./_lib/types.ts";
 
 /** Settings fixed once per model instance by the builder, not the person running it. */
 export const GlobalArgsSchema = z.object({
@@ -79,14 +78,13 @@ export const AnswerSchema = z.object({
 /** See {@link AnswerSchema}. */
 export type Answer = z.infer<typeof AnswerSchema>;
 
-/** Reads what Amp lists now. The settings are checked first. */
+/** Runs amp once and gives what it printed. The settings are checked first. */
 export async function run(
   _args: RunArgs,
   settings: GlobalArgs,
-): Promise<RawProvider[]> {
+): Promise<AmpResult[]> {
   readSettings(settings);
-  const printed = await behaviour.amp();
-  return readAmp(printed, behaviour.now());
+  return [await behaviour.amp()];
 }
 
 /** What the methods call. Tests swap these for a fake amp and a fixed clock. */
@@ -105,6 +103,7 @@ interface MethodContext {
   ) => Promise<{ name: string }>;
   readResource?: (name: string) => Promise<Record<string, unknown> | null>;
   readModelData?: ReadRecords;
+  logger?: { info: (message: string, data?: Record<string, unknown>) => void };
 }
 
 /** The newest stored snapshot, or null when none has been taken. */
@@ -148,8 +147,10 @@ export const model = {
       execute: async (args: RunArgs, context: MethodContext) => {
         const settings = readSettings(context.globalArgs);
         const previous = await stored(context);
-        const amp = await behaviour.run(args, context.globalArgs);
+        const printed = await behaviour.run(args, context.globalArgs);
+        // Read once: every age in the snapshot counts from it.
         const now = behaviour.now();
+        const amp = printed.flatMap((p) => readAmp(p, now));
         const others = await readProviders(
           settings.providers,
           context.readModelData,
@@ -162,6 +163,14 @@ export const model = {
           previousAt: previous?.ranAt ?? null,
         };
         const handle = await context.writeResource("result", "result", result);
+        context.logger?.info(
+          "Stored a snapshot of {providers} providers, {unreadable} not readable",
+          {
+            providers: result.items.length,
+            unreadable:
+              result.items.filter((i) => i.verdict === "not readable").length,
+          },
+        );
         return { dataHandles: [handle] };
       },
     },
@@ -180,6 +189,11 @@ export const model = {
           askedAt: now.toISOString(),
         };
         const handle = await context.writeResource("answer", "answer", answer);
+        if (snapshot) {
+          context.logger?.info("Answered from the snapshot of {ranAt}", {
+            ranAt: snapshot.ranAt,
+          });
+        } else context.logger?.info("No snapshot has been taken yet", {});
         return { dataHandles: [handle] };
       },
     },

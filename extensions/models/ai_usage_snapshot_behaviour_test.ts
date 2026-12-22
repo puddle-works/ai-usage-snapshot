@@ -862,3 +862,109 @@ Deno.test("a monthly reset on the 31st stays on the last day of shorter months",
     "2026-12-28T00:00:00.000Z",
   );
 });
+
+// ---- code check, round 1 -----------------------------------------------
+
+Deno.test("AC3: nothing left with no known reset is not readable once it is old", async () => {
+  const w = new World({ providers: [GO] });
+  w.amp = ampText("**Claude Subscription:** weekly limit 0% remaining");
+  w.records.go = [{
+    name: "check",
+    attributes: {
+      status: "active",
+      at: "2026-12-22T20:00:00.000Z",
+      weekly: { percent: 100, resetsAt: null },
+    },
+  }];
+  const s = await w.run("2026-12-22T21:00:00.000Z");
+  assertEquals(s.items.map((i: Json) => i.verdict), ["switch", "switch"]);
+  const text = await w.ask("2026-12-25T21:00:00.000Z");
+  assertStringIncludes(text!, "- Claude: not readable, last read 3 days ago");
+  assertStringIncludes(text!, "- Go: not readable, last read 3 days ago");
+});
+
+Deno.test("AC2: a month that ends on a short month's last day has its real length", async () => {
+  const w = new World({
+    periods: [{
+      allowance: "Amp credits",
+      amount: 100,
+      period: "month",
+      resets: "2026-12-31",
+    }],
+  });
+  w.amp = ampText("**Individual credits:** $90.00 remaining");
+  const s = await w.run("2027-02-01T00:00:00.000Z");
+  const a = allowance(s, "Amp credits", "balance");
+  assertEquals(a.resetsAt, "2027-02-28T00:00:00.000Z");
+  assertEquals([Math.round(a.line), a.verdict], [96, "slow down"]);
+});
+
+Deno.test("AC2: a tier with no orb hours at all is judged by its agent usage", async () => {
+  const w = new World();
+  w.amp = ampText(TIER.replace("150.5h of 300h", "0h of 0h"));
+  const e = entry(await w.run("2026-12-22T21:00:00.000Z"), "Amp tier");
+  assertEquals(e.allowances.map((a: Json) => a.verdict), [
+    "continue",
+    "no pacing line",
+  ]);
+  assertEquals(e.verdict, "continue");
+});
+
+Deno.test("AC3: a failure after amp names who is signed in isn't called signed out", async () => {
+  const w = new World();
+  w.amp = { code: 1, stdout: ampText(), stderr: "network error" };
+  assertEquals(
+    entry(await w.run("2026-12-22T21:00:00.000Z"), "Amp").reason,
+    "amp usage failed",
+  );
+});
+
+Deno.test("labels lose keys and the signed-in name, and keep ordinary words", async () => {
+  const provider = async (label: string) => {
+    const w = new World();
+    w.amp = ampText(claude(80, RESET, "", label));
+    return (await w.run("2026-12-22T21:00:00.000Z")).items[0].provider;
+  };
+  for (
+    const hidden of [
+      ["AKIA", "IOSFODNN7EXAMPLE"].join(""),
+      "0123456789abcdef0123",
+      ["sk", "ant", "...ab12"].join("-"),
+      "Zelda Fitzwilliam",
+      "ZELDAF",
+    ]
+  ) assertEquals(await provider(hidden), "Claude (hidden)", hidden);
+  assertEquals(
+    await provider("work-laptop-personal"),
+    "Claude (work-laptop-personal)",
+  );
+  assertEquals(await provider("zeldaf at work"), "Claude (hidden at work)");
+});
+
+Deno.test("one clock reading serves the whole run", async () => {
+  const w = new World();
+  w.tickMs = 1;
+  w.amp = ampText(claude(75, RESET, "23 hours ago"));
+  const s = await w.run("2026-12-22T21:00:00.000Z");
+  assertEquals(entry(s, "Claude (Work)").verdict, "continue");
+});
+
+Deno.test("a provider can't be named Amp in the settings", async () => {
+  const w = new World({ providers: [{ ...GO, name: "Amp" }] });
+  await assertRejects(
+    () => w.run("2026-12-22T21:00:00.000Z"),
+    Error,
+    "providers",
+  );
+});
+
+Deno.test("both methods log what they did in counts, never names", async () => {
+  const w = new World();
+  w.amp = ampText(claude(80, RESET), CREDITS);
+  await w.run("2026-12-22T21:00:00.000Z");
+  await w.ask("2026-12-22T21:00:00.000Z");
+  assertEquals(w.logs, [
+    "Stored a snapshot of {providers} providers, {unreadable} not readable {\"providers\":2,\"unreadable\":0}",
+    "Answered from the snapshot of {ranAt} {\"ranAt\":\"2026-12-22T21:00:00.000Z\"}",
+  ]);
+});

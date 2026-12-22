@@ -8,8 +8,8 @@ import type { PeriodSetting, Settings } from "./settings.ts";
 import {
   duration,
   minute,
-  nextReset,
   parsePeriod,
+  periodAt,
   periodLength,
 } from "./time.ts";
 import type { RawAllowance, RawProblem, RawProvider } from "./types.ts";
@@ -111,7 +111,10 @@ function judge(
       `its last reading, ${ageAt(a, now)} ago, is from before this period`,
     );
   }
-  if (a.left === 0 && a.kind === "limit") {
+  // An allowance of nothing, such as a tier without orbs, says nothing.
+  if (a.amount === 0) return { verdict: "no pacing line", reason: null };
+  // At any age only while a known reset is ahead: nothing comes back sooner.
+  if (a.left === 0 && a.kind === "limit" && a.resetsAt) {
     return { verdict: "switch", reason: "nothing left" };
   }
   if (since(a.readAt, at) + a.roundingMs! > maxAgeMs) {
@@ -360,12 +363,16 @@ function withPeriods(
       if (!setting) return a;
       used.add(setting);
       if ("problem" in a || (a.period && a.resetsAt)) return a;
-      const period = parsePeriod(setting.period)!;
+      const { resetsAt, lengthMs } = periodAt(
+        setting.resets,
+        parsePeriod(setting.period)!,
+        now,
+      );
       return {
         ...a,
         amount: a.amount ?? setting.amount ?? null,
-        period,
-        resetsAt: nextReset(setting.resets, period, now),
+        period: { ms: lengthMs },
+        resetsAt,
       };
     }),
   }));

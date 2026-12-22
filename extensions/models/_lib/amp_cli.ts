@@ -34,7 +34,7 @@ export const realAmp: Amp = async () => {
     // swamp-quality-ignore deno-command: reading amp's own usage list is this extension's purpose; the arguments are a fixed array, never a shell
     child = new Deno.Command("amp", {
       args: ["--no-color", "usage"],
-      env: { NO_COLOR: "1", AMP_NO_UPDATE_CHECK: "1" },
+      env: { NO_COLOR: "1", AMP_SKIP_UPDATE_CHECK: "1" },
       stdin: "null",
       stdout: "piped",
       stderr: "piped",
