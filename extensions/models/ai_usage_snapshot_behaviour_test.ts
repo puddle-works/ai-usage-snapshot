@@ -58,7 +58,7 @@ Deno.test("AC1: a run stores a dated snapshot with every provider's allowance an
   w.amp = ampText(
     TIER,
     CREDITS,
-    '**Workspace zeldaworks:** $40.50 remaining - https://ampcode.com/workspaces/zeldaworks',
+    "**Workspace zeldaworks:** $40.50 remaining - https://ampcode.com/workspaces/zeldaworks",
     '**Claude Subscription "Work":** 5-hour limit 91% remaining, resets in 2 hours (2026-12-22T22:00Z); weekly limit 80% remaining, resets in 3 days (2026-12-26T09:00Z); Fable weekly limit 100% remaining, resets in 3 days (2026-12-26T09:00Z), last seen 2 hours ago; last seen 9 seconds ago while Amp used it - https://ampcode.com/settings/model-routing',
     '**Claude Subscription "Home":** weekly limit 70% remaining, resets in 3 days (2026-12-26T09:00Z); last seen 3 minutes ago while Amp used it',
     '**ChatGPT Subscription "ChatGPT":** weekly limit 55% remaining, resets in 3 days (2026-12-26T09:00Z) - https://ampcode.com/settings/model-routing',
@@ -386,7 +386,10 @@ Deno.test("AC3: amp missing, signed out, failing or too slow is not readable, wi
   for (
     const [amp, why] of [
       [{ code: null, stdout: "", stderr: "", failure: "missing" }, "not found"],
-      [{ code: null, stdout: "", stderr: "", failure: "timeout" }, "30 seconds"],
+      [
+        { code: null, stdout: "", stderr: "", failure: "timeout" },
+        "30 seconds",
+      ],
       [{ code: 1, stdout: "", stderr: "Please log in. key abc" }, "signed in"],
       [{ code: 7, stdout: "", stderr: "boom sk-secret" }, "failed"],
       [{ code: 0, stdout: "Something else", stderr: "" }, "words it"],
@@ -498,13 +501,19 @@ Deno.test("AC3: another behavior's record that is missing or doesn't fit is not 
       name: "check",
       attributes: good,
     }], "more than one"],
-    [[{ name: "check", attributes: { ...good, status: "sk-secret" } }], "status"],
+    [
+      [{ name: "check", attributes: { ...good, status: "sk-secret" } }],
+      "status",
+    ],
     [[{ name: "check", attributes: { ...good, at: "sk-secret" } }], "at"],
     [[{
       name: "check",
       attributes: { ...good, at: "2026-12-22T22:00:00.000Z" },
     }], "at"],
-    [[{ name: "check", attributes: { ...good, weekly: null } }], "weekly.percent"],
+    [
+      [{ name: "check", attributes: { ...good, weekly: null } }],
+      "weekly.percent",
+    ],
     [[{
       name: "check",
       attributes: { ...good, weekly: { percent: "sk-secret", resetsAt: null } },
@@ -796,16 +805,19 @@ Deno.test("AC5: the recipe answers the agreed phrase and nothing near it", async
 
 // ---- what must never be stored -----------------------------------------
 
+/** Shaped like a key; invented. */
+const KEY = ["sk", "ant", "abcdefghijklmnop1234"].join("-");
+
 Deno.test("no name, email or key reaches a record", async () => {
   const w = new World({ providers: [GO] });
   w.amp = ampText(
     claude(80, RESET, "", "zelda@example.com"),
-    claude(70, RESET, "", "sk-ant-abcdefghijklmnop1234"),
+    claude(70, RESET, "", KEY),
     "**Workspace zeldaworks:** $5.00 remaining - https://ampcode.com/workspaces/zeldaworks",
   );
   w.records.go = [{
     name: "check",
-    attributes: { status: "active", at: "zeldaf sk-ant-abcdefghijklmnop1234" },
+    attributes: { status: "active", at: `zeldaf ${KEY}` },
   }];
   await w.run("2026-12-22T21:00:00.000Z");
   await w.ask("2026-12-22T21:00:00.000Z");
@@ -831,9 +843,11 @@ Deno.test("the only program run is amp usage, with fixed arguments", async () =>
     source,
     'new Deno.Command("amp", {\n      args: ["--no-color", "usage"],',
   );
-  assert(!/\bfetch\(|runModel|Deno\.(?:env|readTextFile|writeTextFile)\b/.test(
-    source.replace(/^import .*$/gm, ""),
-  ));
+  assert(
+    !/\bfetch\(|runModel|Deno\.(?:env|readTextFile|writeTextFile)\b/.test(
+      source.replace(/^import .*$/gm, ""),
+    ),
+  );
 });
 
 Deno.test("a monthly reset on the 31st stays on the last day of shorter months", () => {
