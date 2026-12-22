@@ -1,9 +1,25 @@
 /**
  * @puddleworks/ai-usage-snapshot — Snapshot AI allowances and compare them with a pacing line
  *
- * Read each configured AI provider's remaining allowance and reset time, store them as one dated snapshot, and compare each with the share that should be left by now to say continue, slow down or switch, without changing any provider or calling a model.
+ * Read each configured AI provider's remaining allowance and reset time, store
+ * them as one dated snapshot, and compare each with the share that should be
+ * left by now to say continue, slow down or switch, without changing any
+ * provider or calling a model.
  *
- * Output: One stored, dated snapshot per run. It has one entry per provider: each of its allowances with what is left, when it resets, how old the reading is, the share that should be left by now, and the change since the previous snapshot; and one verdict, the strictest of its allowances. Continue: at or above the pacing line. Slow down: below it. Switch: below it and, at the pace between two readings in the same period, used up before the reset; or already used up. With one reading there is no pace yet, and the entry says so. A balance with no period has no pacing line, and the entry says so instead of giving a verdict. A provider whose numbers can't be read, are out of date or come from a period that has ended is listed as not readable with the reason, never as zero. Asked for the pace, it answers each provider's remaining allowance, reset time and verdict from the latest snapshot, and says so when there is none. Account names and credentials are never stored.
+ * Output: One stored, dated snapshot per run. It has one entry per provider:
+ * each of its allowances with what is left, when it resets, how old the
+ * reading is, the share that should be left by now, and the change since the
+ * previous snapshot; and one verdict, the strictest of its allowances.
+ * Continue: at or above the pacing line. Slow down: below it. Switch: below it
+ * and, at the pace between two readings in the same period, used up before the
+ * reset; or already used up. With one reading there is no pace yet, and the
+ * entry says so. A balance with no period has no pacing line, and the entry
+ * says so instead of giving a verdict. A provider whose numbers can't be read,
+ * are out of date or come from a period that has ended is listed as not
+ * readable with the reason, never as zero. Asked for the pace, it answers each
+ * provider's remaining allowance, reset time and verdict from the latest
+ * snapshot, and says so when there is none. Account names and credentials are
+ * never stored.
  *
  * Out of scope:
  * - Changing model routing or provider connections (see #595)
