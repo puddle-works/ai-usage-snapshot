@@ -1,0 +1,8 @@
+{"criteria":[
+{"id":"AC1","tests":["AC1: personal and workspace credits are separate, each with its own floor and runway","AC1: two workspaces each get a floor, but no runway, since they can't be told apart"]},
+{"id":"AC2","tests":["AC2: a balance at or below the floor is flagged, near it is near, above it is not","AC2: near is counted in whole cents, so a 15% margin over $20 includes $23.00","AC2: a floor of 0 is reached only at 0 and is never near","AC2: the answer names each floor or threshold reached or near"]},
+{"id":"AC3","tests":["AC3: a fall that runs out before renewal is flagged with the run-out date","AC3: a fall that lasts to renewal is not flagged in the answer","AC3: with no readable renewal, the rate and run-out date are still given","AC3: a runway line whose run-out has passed when asked is left out"]},
+{"id":"AC4","tests":["AC4: a snapshot stored by 2026.12.22.1 gives exactly its answer, with no new setting","AC4: a run after 2026.12.22.1's snapshot keeps its paces and adds the new fields","AC4: the upgrade adds the three settings, empty, and keeps the rest","AC4: a definition with only today's settings, and none at all, still runs"],
+"manual":[{"check":"Ran origin/main (e082afa) answerText on extensions/models/fixtures/snapshot_2026_12_22_1.json at its askedAt with maxAge 24h: identical to the fixture's answer; the candidate's answerText gives the same text","by":"independent reviewer","passed":true},
+{"check":"In a repo with a definition made for 2026.12.22.1, pull @puddleworks/ai-usage-snapshot@2026.12.29.1, then run run and latest with no setting changed: both succeed, the definition is upgraded with the three settings empty, and the answer keeps its provider lines","by":"lead","after":"publish"}]}
+]}

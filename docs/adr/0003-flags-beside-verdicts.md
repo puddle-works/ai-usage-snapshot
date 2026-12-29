@@ -27,6 +27,7 @@ The request ruled out changing the meaning of any existing output. Readers of
 - With no floor or threshold set and no balance running out, the answer is
   2026.12.22.1's, byte for byte; a test holds a stored 2026.12.22.1 snapshot and
   its answer.
-- A balance at $0 gets a "run out" line even with no floor set, beside the
-  "switch ... $0.00 left" it already had. That is the one case where an
-  upgraded definition with no new setting sees a new line.
+- An upgraded definition with no new setting sees a new line in two cases: a
+  balance that would run out before renewal, as the request intends, and a
+  balance at $0, which gets a "run out" line beside the "switch ... $0.00 left"
+  it already had.

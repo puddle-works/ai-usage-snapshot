@@ -1,0 +1,17 @@
+{"extension":"@puddleworks/ai-usage-snapshot","version":"2026.12.29.1","reviewedAt":"2026-12-29T17:56:25Z","dimensions":[
+{"id":"credentials-secrets","verdict":"pass","note":"No new credential. The three new settings are non-sensitive in the app definition and the schema. Workspace names and keys never reach records, logs or answers (tests with an invented key and names). amp is still run with fixed arguments only."},
+{"id":"logging-quality","verdict":"pass","note":"Logging is unchanged: counts only, never names (the existing test passes). The flags add no log line that carries a value."},
+{"id":"error-handling","verdict":"pass","note":"creditFloor, orbHoursThreshold and nearPercent are checked in readSettings before amp runs or anything is written. A bad value is refused by setting name without quoting it (hex, exponent, negative, Infinity, overlong, nearPercent>1000). A huge run-out date is capped, so it can't throw."},
+{"id":"testing-completeness","verdict":"pass","note":"29 new tests through both methods against the fake amp and a fixed clock. They cover the floor edges in cents and tenths, near%, a floor of 0, top-up, the 7-day window, 55-minute spacing, no renewal, $0, tiny rates, passed run-outs, orb runway, unlisted entries, an old snapshot fixture (checked against origin/main code), the upgrade and old definitions."},
+{"id":"idempotency-resilience","verdict":"pass","note":"A reading with the same or an earlier readAt leaves the burn readings unchanged. When Amp fails, the earlier readings are kept. An entry no longer listed drops them. Readings are thinned to 55 minutes and capped at 200."},
+{"id":"api-contracts","verdict":"na","note":"No HTTP. The amp CLI text parser is unchanged. New code reads only already-parsed allowances."},
+{"id":"resource-management","verdict":"pass","note":"No new process, file or connection. amp is still run once per run through the existing runner."},
+{"id":"published-surface-hygiene","verdict":"pass","note":"Fixtures and README use invented names and figures (zeldaworks, linkworks). No home paths, emails or hosts in the diff. The only address is the existing 127.0.0.1 request link. docs/adr and CLAUDE.md are not shipped."},
+{"id":"schema-strictness","verdict":"pass","note":"FloorSchema, RunwaySchema and BurnReadingSchema are plain z.object with enums, no passthrough. The new fields are optional so 2026.12.22.1 snapshots still parse."},
+{"id":"lifetime-gc","verdict":"pass","note":"result stays infinite with 365d GC, and answer stays infinite with GC 5. Only the descriptions changed."},
+{"id":"crud-completeness","verdict":"na","note":"A read-only snapshot behavior (run, latest). It manages no external resource."},
+{"id":"preflight-checks","verdict":"na","note":"No method changes anything outside its own data. Settings are validated before amp runs."},
+{"id":"instance-names","verdict":"pass","note":"Still one result and one answer instance, same names and shapes. addFlags only adds fields to the items takeSnapshot made."},
+{"id":"data-access","verdict":"pass","note":"The previous snapshot is still read with context.readResource('result'), and other providers through readModelData. No direct dataRepository access."},
+{"id":"version-upgrades","verdict":"pass","note":"The version is bumped to 2026.12.29.1 with an upgrades entry of the same toVersion. upgradeAttributes is pure and idempotent, adds the three settings as empty strings and keeps existing values (tested). The output passes GlobalArgsSchema."}
+]}
