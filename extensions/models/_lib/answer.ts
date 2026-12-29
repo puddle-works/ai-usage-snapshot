@@ -3,6 +3,7 @@
  *
  * @module
  */
+import { flagLines } from "./flags.ts";
 import { type Item, judgeItem, type Previous } from "./snapshot.ts";
 import { duration, minute } from "./time.ts";
 
@@ -44,7 +45,11 @@ function describe(a: Allowance, ranAt: string, now: Date): string {
   return parts.join(", ");
 }
 
-/** The whole answer: a heading, then one line per provider. */
+/**
+ * The whole answer: a heading, one line per provider, then one line for each
+ * floor or threshold reached or near and each balance that has run out or
+ * would before renewal. With none of those, it is the answer 2026.12.22.1 gave.
+ */
 export function answerText(
   snapshot: Previous & { previousAt: string | null },
   now: Date,
@@ -57,8 +62,10 @@ export function answerText(
       old < 60_000 ? "just now" : `${duration(old)} ago`
     }${previousAt ? `; changes since ${minute(previousAt)}` : ""}`,
   ];
+  const flags: string[] = [];
   for (const stored of snapshot.items) {
     const item = judgeItem(stored, now, maxAgeMs);
+    flags.push(...flagLines(item, now));
     const reason = item.reason ? `, ${item.reason}` : "";
     const detail = item.verdict === "not readable" || !item.allowances.length
       ? ""
@@ -67,5 +74,5 @@ export function answerText(
       }`;
     lines.push(`- ${item.provider}: ${item.verdict}${reason}${detail}`);
   }
-  return lines.join("\n");
+  return [...lines, ...flags].join("\n");
 }

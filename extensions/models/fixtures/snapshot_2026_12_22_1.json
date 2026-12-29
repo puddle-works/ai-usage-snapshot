@@ -1,0 +1,206 @@
+{
+  "note": "A snapshot stored by 2026.12.22.1 and its answer at 2026-12-22T20:30:00.000Z, made with that version's code from invented figures.",
+  "askedAt": "2026-12-22T20:30:00.000Z",
+  "snapshot": {
+    "args": {},
+    "items": [
+      {
+        "provider": "Amp tier",
+        "source": "amp",
+        "verdict": "continue",
+        "reason": null,
+        "problem": null,
+        "pausedUntil": null,
+        "allowances": [
+          {
+            "kind": "limit",
+            "unit": "$",
+            "left": 61,
+            "amount": 100,
+            "share": 61,
+            "resetsAt": "2027-01-05T00:00:00.000Z",
+            "periodStart": "2026-12-05T00:00:00.000Z",
+            "readAt": "2026-12-22T20:00:00.000Z",
+            "roundingMs": 0,
+            "age": null,
+            "line": 42.473118279569896,
+            "paceKnown": false,
+            "runsOutAt": null,
+            "change": "no change",
+            "name": "agent usage",
+            "problem": null,
+            "verdict": "continue",
+            "reason": null
+          },
+          {
+            "kind": "limit",
+            "unit": "h",
+            "left": 150.5,
+            "amount": 300,
+            "share": 50.16666666666667,
+            "resetsAt": "2027-01-05T00:00:00.000Z",
+            "periodStart": "2026-12-05T00:00:00.000Z",
+            "readAt": "2026-12-22T20:00:00.000Z",
+            "roundingMs": 0,
+            "age": null,
+            "line": 42.473118279569896,
+            "paceKnown": false,
+            "runsOutAt": null,
+            "change": "down 9.5h",
+            "name": "orb hours",
+            "problem": null,
+            "verdict": "continue",
+            "reason": null
+          }
+        ],
+        "memory": {
+          "agent usage": [
+            {
+              "readAt": "2026-12-22T08:00:00.000Z",
+              "roundingMs": 0,
+              "left": 61,
+              "share": 61,
+              "resetsAt": "2027-01-05T00:00:00.000Z"
+            },
+            {
+              "readAt": "2026-12-22T20:00:00.000Z",
+              "roundingMs": 0,
+              "left": 61,
+              "share": 61,
+              "resetsAt": "2027-01-05T00:00:00.000Z"
+            }
+          ],
+          "orb hours": [
+            {
+              "readAt": "2026-12-22T08:00:00.000Z",
+              "roundingMs": 0,
+              "left": 160,
+              "share": 53.333333333333336,
+              "resetsAt": "2027-01-05T00:00:00.000Z"
+            },
+            {
+              "readAt": "2026-12-22T20:00:00.000Z",
+              "roundingMs": 0,
+              "left": 150.5,
+              "share": 50.16666666666667,
+              "resetsAt": "2027-01-05T00:00:00.000Z"
+            }
+          ]
+        }
+      },
+      {
+        "provider": "Amp credits",
+        "source": "amp",
+        "verdict": "no pacing line",
+        "reason": null,
+        "problem": null,
+        "pausedUntil": null,
+        "allowances": [
+          {
+            "kind": "balance",
+            "unit": "$",
+            "left": 28.75,
+            "amount": null,
+            "share": null,
+            "resetsAt": null,
+            "periodStart": null,
+            "readAt": "2026-12-22T20:00:00.000Z",
+            "roundingMs": 0,
+            "age": null,
+            "line": null,
+            "paceKnown": false,
+            "runsOutAt": null,
+            "change": "down $1.25",
+            "name": "balance",
+            "problem": null,
+            "verdict": "no pacing line",
+            "reason": null
+          }
+        ],
+        "memory": {}
+      },
+      {
+        "provider": "Amp workspace credits",
+        "source": "amp",
+        "verdict": "no pacing line",
+        "reason": null,
+        "problem": null,
+        "pausedUntil": null,
+        "allowances": [
+          {
+            "kind": "balance",
+            "unit": "$",
+            "left": 40.5,
+            "amount": null,
+            "share": null,
+            "resetsAt": null,
+            "periodStart": null,
+            "readAt": "2026-12-22T20:00:00.000Z",
+            "roundingMs": 0,
+            "age": null,
+            "line": null,
+            "paceKnown": false,
+            "runsOutAt": null,
+            "change": "no change",
+            "name": "balance",
+            "problem": null,
+            "verdict": "no pacing line",
+            "reason": null
+          }
+        ],
+        "memory": {}
+      },
+      {
+        "provider": "Claude (Work)",
+        "source": "amp",
+        "verdict": "continue",
+        "reason": null,
+        "problem": null,
+        "pausedUntil": null,
+        "allowances": [
+          {
+            "kind": "limit",
+            "unit": "%",
+            "left": 70,
+            "amount": 100,
+            "share": 70,
+            "resetsAt": "2026-12-26T09:00:00.000Z",
+            "periodStart": "2026-12-19T09:00:00.000Z",
+            "readAt": "2026-12-22T20:00:00.000Z",
+            "roundingMs": 0,
+            "age": null,
+            "line": 50.595238095238095,
+            "paceKnown": true,
+            "runsOutAt": "2026-12-26T08:00:00.000Z",
+            "change": "down 10 points",
+            "name": "weekly limit",
+            "problem": null,
+            "verdict": "continue",
+            "reason": null
+          }
+        ],
+        "memory": {
+          "weekly limit": [
+            {
+              "readAt": "2026-12-22T08:00:00.000Z",
+              "roundingMs": 0,
+              "left": 80,
+              "share": 80,
+              "resetsAt": "2026-12-26T09:00:00.000Z"
+            },
+            {
+              "readAt": "2026-12-22T20:00:00.000Z",
+              "roundingMs": 0,
+              "left": 70,
+              "share": 70,
+              "resetsAt": "2026-12-26T09:00:00.000Z"
+            }
+          ]
+        }
+      }
+    ],
+    "ranAt": "2026-12-22T20:00:00.000Z",
+    "previousAt": "2026-12-22T08:00:00.000Z"
+  },
+  "answer": "AI usage at 2026-12-22 20:00 UTC, 30 minutes ago; changes since 2026-12-22 08:00 UTC\n- Amp tier: continue. Agent usage $61.00 of $100.00 left (61%), line 42%, resets 2027-01-05 00:00 UTC, no change; orb hours 150.5h of 300.0h left (50%), line 42%, resets 2027-01-05 00:00 UTC, down 9.5h\n- Amp credits: no pacing line. Balance $28.75 left, down $1.25\n- Amp workspace credits: no pacing line. Balance $40.50 left, no change\n- Claude (Work): continue. Weekly limit 70% left, line 51%, resets 2026-12-26 09:00 UTC, down 10 points"
+}

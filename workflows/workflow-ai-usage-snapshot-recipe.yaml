@@ -1,6 +1,6 @@
 id: 180ce101-c60c-4fbe-aa50-efaff9a4e80c
 name: "@puddleworks/ai-usage-snapshot-recipe"
-description: "Answer \"ai usage pace\" from the latest stored snapshot."
+description: "Answer \"ai usage pace\" from the latest stored snapshot, with a line for each credit floor or orb-hours threshold reached or near and each balance that runs out before renewal."
 version: 1
 tags:
   maxReruns: "3"
@@ -19,7 +19,7 @@ jobs:
     weight: 0
     steps:
       - name: latest
-        description: "Each provider's remaining allowance, reset time and continue, slow down or switch, from the latest snapshot. It reads no provider and calls no model."
+        description: "Each provider's remaining allowance, reset time and continue, slow down or switch, then any floor, threshold or runway that needs attention, from the latest snapshot. It reads no provider and calls no model."
         dependsOn: []
         weight: 0
         allowFailure: false

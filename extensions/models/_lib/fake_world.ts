@@ -106,6 +106,11 @@ export class World {
     return this.writes.at(-1)!.data;
   }
 
+  /** Puts a record in the store as if an earlier run had written it. */
+  keep(name: string, data: Json): void {
+    this.stored.set(name, JSON.parse(JSON.stringify(data)));
+  }
+
   /** Takes a snapshot at `time` and returns it. */
   run(time: string): Promise<Json> {
     return this.at(time, "run");

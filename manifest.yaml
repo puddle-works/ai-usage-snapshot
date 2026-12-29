@@ -1,7 +1,7 @@
 manifestVersion: 1
 name: "@puddleworks/ai-usage-snapshot"
-version: "2026.12.22.1"
-description: "Read each configured AI provider's remaining allowance and reset time, store them as one dated snapshot, and compare each with the share that should be left by now to say continue, slow down or switch, without changing any provider or calling a model."
+version: "2026.12.29.1"
+description: "Read each configured AI provider's remaining allowance and reset time, store them as one dated snapshot, and compare each with the share that should be left by now to say continue, slow down or switch; and flag Amp credit balances and orb hours at or near a floor the owner sets, with a runway against the next renewal; without changing any provider or calling a model."
 repository: "https://github.com/puddle-works/ai-usage-snapshot"
 license: MIT
 visibility: public

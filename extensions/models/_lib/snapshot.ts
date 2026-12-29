@@ -28,6 +28,42 @@ export const VerdictSchema = z.enum([
 /** See {@link VerdictSchema}. */
 export type Verdict = z.infer<typeof VerdictSchema>;
 
+/** Where an allowance stands against its floor or threshold. */
+export const FloorSchema = z.object({
+  state: z.enum(["at or below", "near", "above", "no floor set"]),
+  /** The floor or threshold set, in the allowance's unit. */
+  at: z.number().nullable(),
+});
+/** See {@link FloorSchema}. */
+export type Floor = z.infer<typeof FloorSchema>;
+
+/** Whether the allowance lasts to the next renewal at its recent rate. */
+export const RunwaySchema = z.object({
+  state: z.enum([
+    "rate not known yet",
+    "not falling",
+    "runs out before renewal",
+    "lasts to renewal",
+    "run out",
+    "no renewal date",
+    "workspaces can't be told apart",
+  ]),
+  /** The fall per day, in the allowance's unit. */
+  ratePerDay: z.number().nullable(),
+  runsOutAt: Instant.nullable(),
+  renewsAt: Instant.nullable(),
+});
+/** See {@link RunwaySchema}. */
+export type Runway = z.infer<typeof RunwaySchema>;
+
+/** One reading of a balance, kept for its burn rate. */
+export const BurnReadingSchema = z.object({
+  readAt: Instant,
+  left: z.number(),
+});
+/** See {@link BurnReadingSchema}. */
+export type BurnReading = z.infer<typeof BurnReadingSchema>;
+
 const ReadingSchema = z.object({
   readAt: Instant,
   roundingMs: z.number(),
@@ -35,7 +71,8 @@ const ReadingSchema = z.object({
   share: z.number(),
   resetsAt: Instant,
 });
-type Reading = z.infer<typeof ReadingSchema>;
+/** One reading of a limit, kept for its pace. */
+export type Reading = z.infer<typeof ReadingSchema>;
 
 const AllowanceSchema = z.object({
   name: z.string(),
@@ -60,6 +97,10 @@ const AllowanceSchema = z.object({
   paceKnown: z.boolean(),
   runsOutAt: Instant.nullable(),
   change: z.string().nullable(),
+  /** Added in 2026.12.29.1; missing in earlier snapshots. */
+  floor: FloorSchema.nullable().optional(),
+  /** Added in 2026.12.29.1; missing in earlier snapshots. */
+  runway: RunwaySchema.nullable().optional(),
 });
 type Allowance = z.infer<typeof AllowanceSchema>;
 
@@ -74,6 +115,8 @@ export const ItemSchema = z.object({
   allowances: z.array(AllowanceSchema),
   /** Earlier readings of the current period, for later paces. */
   memory: z.record(z.string(), z.array(ReadingSchema)),
+  /** Earlier readings of each balance since its last top-up, for its burn rate. Added in 2026.12.29.1. */
+  burn: z.record(z.string(), z.array(BurnReadingSchema)).optional(),
 });
 /** See {@link ItemSchema}. */
 export type Item = z.infer<typeof ItemSchema>;
@@ -204,20 +247,28 @@ function remember(earlier: Reading[], next: Reading, a: RawAllowance) {
   return [...kept.slice(-199), next];
 }
 
+/** The earlier reading a pace is measured from, or null when there is none. */
+export function paceFrom(
+  readings: Reading[],
+  current: Reading,
+  length: number,
+): Reading | null {
+  const usable = readings.filter((r) => {
+    const gap = since(r.readAt, current.readAt);
+    return gap >= length / 50 &&
+      r.roundingMs + current.roundingMs <= gap / 10;
+  });
+  return usable.find((r) => since(r.readAt, current.readAt) <= length / 7) ??
+    usable.at(-1) ?? null;
+}
+
 /** When it runs out at the recent pace, or null when the pace isn't known. */
 function pace(
   readings: Reading[],
   current: Reading,
   length: number,
 ): { known: boolean; runsOutAt: string | null } {
-  const usable = readings.filter((r) => {
-    const gap = since(r.readAt, current.readAt);
-    return gap >= length / 50 &&
-      r.roundingMs + current.roundingMs <= gap / 10;
-  });
-  const from =
-    usable.find((r) => since(r.readAt, current.readAt) <= length / 7) ??
-      usable.at(-1);
+  const from = paceFrom(readings, current, length);
   if (!from) return { known: false, runsOutAt: null };
   const drop = from.share - current.share;
   if (drop <= 1) return { known: false, runsOutAt: null };
@@ -477,6 +528,8 @@ export function takeSnapshot(
       : "Amp listed it in the previous snapshot";
     items.push({
       ...old,
+      // Gone from Amp's list: what comes back may be another balance.
+      burn: ampFailed ? old.burn : {},
       verdict: ampFailed ? "not readable" : "no longer listed",
       reason,
       problem: reason,

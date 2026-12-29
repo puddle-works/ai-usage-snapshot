@@ -18,6 +18,21 @@
       "name": "maxAgeHours",
       "description": "How old a provider's reading may be before it counts as not readable. Default 24.",
       "sensitive": false
+    },
+    {
+      "name": "creditFloor",
+      "description": "Dollars at or below which an Amp credit balance is flagged, such as 20. Each balance, personal and every workspace, is judged on its own. Empty means no floor.",
+      "sensitive": false
+    },
+    {
+      "name": "orbHoursThreshold",
+      "description": "Orb hours left in the Amp tier's period at or below which they are flagged, such as 100. Empty means no threshold.",
+      "sensitive": false
+    },
+    {
+      "name": "nearPercent",
+      "description": "How far above the floor or threshold counts as near, as a percent of it. Default 25: a floor of 20 is near at 25 or less.",
+      "sensitive": false
     }
   ]
 }

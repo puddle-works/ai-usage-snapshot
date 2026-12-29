@@ -85,10 +85,11 @@ Snapshot AI allowances and compare them with a pacing line. Built by puddleworks
 the specification below was agreed before it was handed over.
 
 Spec: [where it was agreed](http://127.0.0.1:3002/requests/3f5f747f-22e1-44a1-a06d-1eb5d11a1803), version 1, hash `767faaa71e08234c06b77a8d1520a65ddabac791d361baf8793b63c6468e2d90`.
+Changed for a later request: [where it was agreed](http://127.0.0.1:3002/requests/b8429351-bf22-449e-bd85-d12d5e5f627e), version 1, hash `c195c3c9cd7ee8278fab5392c200a14e92b91fa721b8eb91dc2364d09733b63b` (the credit floor, orb-hours threshold and runway).
 
 ## Bounded purpose
 
-Read each configured AI provider's remaining allowance and reset time, store them as one dated snapshot, and compare each with the share that should be left by now to say continue, slow down or switch, without changing any provider or calling a model.
+Read each configured AI provider's remaining allowance and reset time, store them as one dated snapshot, and compare each with the share that should be left by now to say continue, slow down or switch; and flag Amp credit balances and orb hours at or near a floor the owner sets, with a runway against the next renewal; without changing any provider or calling a model.
 
 ## Inputs (the run form)
 
@@ -99,10 +100,13 @@ None.
 - `periods` — Pacing lines for allowances whose source gives no period or reset, as a JSON list: the allowance's name, its full amount, its period (such as 7d or month) and when it resets. Empty means only the periods the sources give.
 - `providers` — Other providers, as a JSON list: a name, the installed swamp behavior and stored record to read, and for each allowance its period and the fields holding the share used or left and the reset time. Empty means only what the amp CLI lists.
 - `maxAgeHours` — How old a provider's reading may be before it counts as not readable. Default 24.
+- `creditFloor` — Dollars at or below which an Amp credit balance is flagged, such as 20. Each balance, personal and every workspace, is judged on its own. Empty means no floor.
+- `orbHoursThreshold` — Orb hours left in the Amp tier's period at or below which they are flagged, such as 100. Empty means no threshold.
+- `nearPercent` — How far above the floor or threshold counts as near, as a percent of it. Default 25: a floor of 20 is near at 25 or less.
 
 ## Output
 
-One stored, dated snapshot per run. It has one entry per provider: each of its allowances with what is left, when it resets, how old the reading is, the share that should be left by now, and the change since the previous snapshot; and one verdict, the strictest of its allowances. Continue: at or above the pacing line. Slow down: below it. Switch: below it and, at the pace between two readings in the same period, used up before the reset; or already used up. With one reading there is no pace yet, and the entry says so. A balance with no period has no pacing line, and the entry says so instead of giving a verdict. A provider whose numbers can't be read, are out of date or come from a period that has ended is listed as not readable with the reason, never as zero. Asked for the pace, it answers each provider's remaining allowance, reset time and verdict from the latest snapshot, and says so when there is none. Account names and credentials are never stored.
+One stored, dated snapshot per run. It has one entry per provider: each of its allowances with what is left, when it resets, how old the reading is, the share that should be left by now, and the change since the previous snapshot; and one verdict, the strictest of its allowances. Continue: at or above the pacing line. Slow down: below it. Switch: below it and, at the pace between two readings in the same period, used up before the reset; or already used up. With one reading there is no pace yet, and the entry says so. A balance with no period has no pacing line, and the entry says so instead of giving a verdict. A provider whose numbers can't be read, are out of date or come from a period that has ended is listed as not readable with the reason, never as zero. Asked for the pace, it answers each provider's remaining allowance, reset time and verdict from the latest snapshot, and says so when there is none. One stored, dated snapshot per run. It has one entry per provider: each of its allowances with what is left, when it resets, how old the reading is, the share that should be left by now, and the change since the previous snapshot; and one verdict, the strictest of its allowances. Continue: at or above the pacing line. Slow down: below it. Switch: below it and, at the pace between two readings in the same period, used up before the reset; or already used up. With one reading there is no pace yet, and the entry says so. A balance with no period has no pacing line, and the entry says so instead of giving a verdict. A provider whose numbers can't be read, are out of date or come from a period that has ended is listed as not readable with the reason, never as zero. Asked for the pace, it answers each provider's remaining allowance, reset time and verdict from the latest snapshot, and says so when there is none. Account names and credentials are never stored. For each Amp credit balance, personal and each workspace on its own, it also gives the floor's state (at or below, near, above, or no floor set), the burn rate between readings since the last top-up and, once that is known, the date the balance would reach nothing at that rate and whether that is before the Amp tier's next renewal. Orb hours get the threshold's state the same way, with the run-out date their pace gives. These are added beside today's fields and change no verdict. The answer to "ai usage pace" adds a line for each floor or threshold that is reached or near and each balance that would run out before renewal, and is unchanged when there is none.
 
 ## Out of scope
 
@@ -122,6 +126,9 @@ settings above do not name.
   `_lib/records.ts` reads other behaviors' records.
 - `_lib/snapshot.ts` has the rules, in the order the owner approved. Change
   them only with a new spec.
+- `_lib/flags.ts` adds the credit floor, the orb-hours threshold and the
+  runway beside each allowance (2026.12.29.1). They change no verdict; the
+  rules are in `docs/adr/`.
 - Wording from Amp that isn't known makes that entry not readable. Don't guess,
   and don't store or quote what it said.
 - Tests run through both methods with a fake amp and a fixed clock
@@ -141,10 +148,11 @@ Snapshot AI allowances and compare them with a pacing line. Built by puddleworks
 the specification below was agreed before it was handed over.
 
 Spec: [where it was agreed](http://127.0.0.1:3002/requests/3f5f747f-22e1-44a1-a06d-1eb5d11a1803), version 1, hash `767faaa71e08234c06b77a8d1520a65ddabac791d361baf8793b63c6468e2d90`.
+Changed for a later request: [where it was agreed](http://127.0.0.1:3002/requests/b8429351-bf22-449e-bd85-d12d5e5f627e), version 1, hash `c195c3c9cd7ee8278fab5392c200a14e92b91fa721b8eb91dc2364d09733b63b` (the credit floor, orb-hours threshold and runway).
 
 ## Bounded purpose
 
-Read each configured AI provider's remaining allowance and reset time, store them as one dated snapshot, and compare each with the share that should be left by now to say continue, slow down or switch, without changing any provider or calling a model.
+Read each configured AI provider's remaining allowance and reset time, store them as one dated snapshot, and compare each with the share that should be left by now to say continue, slow down or switch; and flag Amp credit balances and orb hours at or near a floor the owner sets, with a runway against the next renewal; without changing any provider or calling a model.
 
 ## Inputs (the run form)
 
@@ -155,10 +163,13 @@ None.
 - `periods` — Pacing lines for allowances whose source gives no period or reset, as a JSON list: the allowance's name, its full amount, its period (such as 7d or month) and when it resets. Empty means only the periods the sources give.
 - `providers` — Other providers, as a JSON list: a name, the installed swamp behavior and stored record to read, and for each allowance its period and the fields holding the share used or left and the reset time. Empty means only what the amp CLI lists.
 - `maxAgeHours` — How old a provider's reading may be before it counts as not readable. Default 24.
+- `creditFloor` — Dollars at or below which an Amp credit balance is flagged, such as 20. Each balance, personal and every workspace, is judged on its own. Empty means no floor.
+- `orbHoursThreshold` — Orb hours left in the Amp tier's period at or below which they are flagged, such as 100. Empty means no threshold.
+- `nearPercent` — How far above the floor or threshold counts as near, as a percent of it. Default 25: a floor of 20 is near at 25 or less.
 
 ## Output
 
-One stored, dated snapshot per run. It has one entry per provider: each of its allowances with what is left, when it resets, how old the reading is, the share that should be left by now, and the change since the previous snapshot; and one verdict, the strictest of its allowances. Continue: at or above the pacing line. Slow down: below it. Switch: below it and, at the pace between two readings in the same period, used up before the reset; or already used up. With one reading there is no pace yet, and the entry says so. A balance with no period has no pacing line, and the entry says so instead of giving a verdict. A provider whose numbers can't be read, are out of date or come from a period that has ended is listed as not readable with the reason, never as zero. Asked for the pace, it answers each provider's remaining allowance, reset time and verdict from the latest snapshot, and says so when there is none. Account names and credentials are never stored.
+One stored, dated snapshot per run. It has one entry per provider: each of its allowances with what is left, when it resets, how old the reading is, the share that should be left by now, and the change since the previous snapshot; and one verdict, the strictest of its allowances. Continue: at or above the pacing line. Slow down: below it. Switch: below it and, at the pace between two readings in the same period, used up before the reset; or already used up. With one reading there is no pace yet, and the entry says so. A balance with no period has no pacing line, and the entry says so instead of giving a verdict. A provider whose numbers can't be read, are out of date or come from a period that has ended is listed as not readable with the reason, never as zero. Asked for the pace, it answers each provider's remaining allowance, reset time and verdict from the latest snapshot, and says so when there is none. One stored, dated snapshot per run. It has one entry per provider: each of its allowances with what is left, when it resets, how old the reading is, the share that should be left by now, and the change since the previous snapshot; and one verdict, the strictest of its allowances. Continue: at or above the pacing line. Slow down: below it. Switch: below it and, at the pace between two readings in the same period, used up before the reset; or already used up. With one reading there is no pace yet, and the entry says so. A balance with no period has no pacing line, and the entry says so instead of giving a verdict. A provider whose numbers can't be read, are out of date or come from a period that has ended is listed as not readable with the reason, never as zero. Asked for the pace, it answers each provider's remaining allowance, reset time and verdict from the latest snapshot, and says so when there is none. Account names and credentials are never stored. For each Amp credit balance, personal and each workspace on its own, it also gives the floor's state (at or below, near, above, or no floor set), the burn rate between readings since the last top-up and, once that is known, the date the balance would reach nothing at that rate and whether that is before the Amp tier's next renewal. Orb hours get the threshold's state the same way, with the run-out date their pace gives. These are added beside today's fields and change no verdict. The answer to "ai usage pace" adds a line for each floor or threshold that is reached or near and each balance that would run out before renewal, and is unchanged when there is none.
 
 ## Out of scope
 

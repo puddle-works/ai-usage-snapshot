@@ -65,11 +65,42 @@ export type PeriodSetting = z.infer<typeof PeriodsSchema>[number];
 /** One entry of the `providers` setting. */
 export type ProviderSetting = z.infer<typeof ProvidersSchema>[number];
 
+/** The floor, the threshold and what counts as near them. */
+export interface Floors {
+  /** Dollars, for each Amp credit balance on its own; null when not set. */
+  credit: number | null;
+  /** Orb hours left in the tier's period; null when not set. */
+  orbHours: number | null;
+  /** How far above either counts as near, as a percent of it. */
+  nearPercent: number;
+}
+
 /** The settings, read and checked. */
 export interface Settings {
   periods: PeriodSetting[];
   providers: ProviderSetting[];
   maxAgeMs: number;
+  floors: Floors;
+}
+
+/** A setting as swamp may give it: text, a YAML number, or blank. */
+export type Given = string | number | null | undefined;
+
+const DECIMAL = /^\d+(?:\.\d+)?$/;
+
+/** A plain decimal at or above 0, or null when empty; refused unquoted. */
+function decimal(name: string, given: Given, rule: string): number | null {
+  if (given === null || given === undefined) return null;
+  const text = typeof given === "number" ? String(given) : given.trim();
+  if (text === "") return null;
+  const n = Number(text);
+  if (
+    !Number.isFinite(n) || n < 0 ||
+    (typeof given === "string" && !DECIMAL.test(text))
+  ) {
+    throw new Error(`The ${name} setting must be ${rule}.`);
+  }
+  return n;
 }
 
 function list<T>(name: string, text: string, schema: z.ZodType<T>): T {
@@ -97,7 +128,14 @@ function list<T>(name: string, text: string, schema: z.ZodType<T>): T {
 
 /** Reads the settings, or stops with the name of the one that doesn't fit. */
 export function readSettings(
-  given: { periods: string; providers: string; maxAgeHours: string },
+  given: {
+    periods: string;
+    providers: string;
+    maxAgeHours: string;
+    creditFloor?: Given;
+    orbHoursThreshold?: Given;
+    nearPercent?: Given;
+  },
 ): Settings {
   const hours = Number(given.maxAgeHours.trim() || "24");
   if (!(hours > 0 && hours <= 24 * 366)) {
@@ -105,9 +143,32 @@ export function readSettings(
       "The maxAgeHours setting must be a number of hours above 0, such as 24.",
     );
   }
+  const near = decimal(
+    "nearPercent",
+    given.nearPercent,
+    "a percent from 0 to 1000, such as 25",
+  ) ?? 25;
+  if (near > 1000) {
+    throw new Error(
+      "The nearPercent setting must be a percent from 0 to 1000, such as 25.",
+    );
+  }
   return {
     periods: list("periods", given.periods, PeriodsSchema),
     providers: list("providers", given.providers, ProvidersSchema),
     maxAgeMs: hours * 3_600_000,
+    floors: {
+      credit: decimal(
+        "creditFloor",
+        given.creditFloor,
+        "a number of dollars at or above 0, such as 20, written plainly",
+      ),
+      orbHours: decimal(
+        "orbHoursThreshold",
+        given.orbHoursThreshold,
+        "a number of hours at or above 0, such as 100, written plainly",
+      ),
+      nearPercent: near,
+    },
   };
 }

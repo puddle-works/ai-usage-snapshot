@@ -1,6 +1,6 @@
 # Snapshot AI allowances and compare them with a pacing line
 
-Read each configured AI provider's remaining allowance and reset time, store them as one dated snapshot, and compare each with the share that should be left by now to say continue, slow down or switch, without changing any provider or calling a model.
+Read each configured AI provider's remaining allowance and reset time, store them as one dated snapshot, and compare each with the share that should be left by now to say continue, slow down or switch; and flag Amp credit balances and orb hours at or near a floor the owner sets, with a runway against the next renewal; without changing any provider or calling a model.
 
 ## For the user
 
@@ -28,6 +28,44 @@ evenly until its reset.
 
 A provider with several limits takes the strictest. If no snapshot has been
 taken, the answer is "No AI usage snapshot has been taken yet."
+
+## Credit floor, orb hours and runway
+
+Amp credits come in two kinds: your own ("Amp credits") and each workspace's
+("Amp workspace credits"). Each is shown and judged on its own. Set a floor, and
+an orb-hours threshold, to be warned before either runs low:
+
+```bash
+swamp model create @puddleworks/ai-usage-snapshot ai-usage-snapshot-model \
+  --global-arg creditFloor=20 --global-arg orbHoursThreshold=100
+```
+
+The answer then ends with a line for each one that needs attention (made-up
+figures):
+
+```text
+- Amp tier: orb hours 110.0h left, near the 100.0h threshold
+- Amp credits: $18.00 left, at or below the $20.00 floor
+- Amp workspace credits: runs out about 2026-12-30 10:00 UTC at $1.20 a day, before the renewal on 2027-01-05 00:00 UTC
+```
+
+- **At or below** the floor: the balance is the floor or less. **Near**: within
+  25% above it (`nearPercent` changes that), so a floor of $20 is near at $25.
+  Counted in whole cents, and tenths of an hour for orb hours.
+- **Runway**: the rate a balance fell between snapshots over the last 7 days
+  since it was last topped up, and the date it would reach $0 at that rate. It
+  is flagged when that is before the Amp tier's next renewal, the end of the
+  period `amp usage` shows. The first rate needs two snapshots at least an hour
+  apart, so hourly runs give one after an hour. A top-up starts it again.
+- A balance at $0 gets a "run out" line, even with no floor set.
+- With two or more workspaces, each still gets its own floor, but no runway:
+  their names are never stored, so one snapshot can't tell which is which in the
+  next. It says "workspaces can't be told apart". One workspace works.
+- Orb hours get a runway too, from the same pace as their verdict. It is stored
+  with the snapshot; the answer gives their run-out in the provider's line, as
+  before.
+- None of this changes a verdict. With no floor or threshold set and nothing
+  running out, the answer is the same as before.
 
 ## How often to run it
 
@@ -57,6 +95,7 @@ hours. Every hour suits a 5-hour limit.
 ## For the builder
 
 Spec: [where it was agreed](http://127.0.0.1:3002/requests/3f5f747f-22e1-44a1-a06d-1eb5d11a1803), version 1, hash `767faaa71e08234c06b77a8d1520a65ddabac791d361baf8793b63c6468e2d90`.
+The floor, threshold and runway: [where they were agreed](http://127.0.0.1:3002/requests/b8429351-bf22-449e-bd85-d12d5e5f627e), version 1, hash `c195c3c9cd7ee8278fab5392c200a14e92b91fa721b8eb91dc2364d09733b63b`; decisions in [docs/adr](docs/adr).
 See [CLAUDE.md](CLAUDE.md) for the bounded purpose and what is out of scope.
 
 - Extension: `@puddleworks/ai-usage-snapshot` in `extensions/models/ai_usage_snapshot.ts`
@@ -80,7 +119,7 @@ swamp workflow run @puddleworks/ai-usage-snapshot-recipe
 
 ### Settings
 
-All three are optional. Set them with `--global-arg` when you create the
+All six are optional. Set them with `--global-arg` when you create the
 instance, or later in its definition file.
 
 - `maxAgeHours`: how old a reading may be before it counts as not readable.
@@ -111,6 +150,17 @@ instance, or later in its definition file.
     ]
   }]
   ```
+
+- `creditFloor`: dollars, such as `20`. Each Amp credit balance at or below it
+  is flagged. Empty means no floor.
+- `orbHoursThreshold`: orb hours, such as `100`, flagged the same way. Empty
+  means no threshold.
+- `nearPercent`: how far above either counts as near, as a percent of it.
+  Default 25.
+
+These three are written as plain numbers (`20` or `20.50`). A definition made
+for 2026.12.22.1 is upgraded on its next run with all three empty, so it works
+as before.
 
 A setting that doesn't fit stops the run before anything is read.
 
