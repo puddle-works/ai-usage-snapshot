@@ -15,7 +15,17 @@
       "name": "run",
       "model": "extensions/models/ai_usage_snapshot.ts",
       "workflow": "workflows/workflow-ai-usage-snapshot.yaml",
-      "readOnly": false,
+      "readOnly": true,
+      "serves": [
+        "3f5f747f-22e1-44a1-a06d-1eb5d11a1803",
+        "b8429351-bf22-449e-bd85-d12d5e5f627e"
+      ]
+    },
+    {
+      "name": "latest",
+      "model": "extensions/models/ai_usage_snapshot.ts",
+      "recipe": "workflows/workflow-ai-usage-snapshot-recipe.yaml",
+      "readOnly": true,
       "serves": [
         "3f5f747f-22e1-44a1-a06d-1eb5d11a1803",
         "b8429351-bf22-449e-bd85-d12d5e5f627e"
@@ -25,14 +35,44 @@
   "newMethods": {
     "model": "extensions/models/ai_usage_snapshot.ts",
     "workflow": "workflows/",
-    "tests": "extensions/models/ai_usage_snapshot_test.ts"
+    "tests": "extensions/models/ai_usage_snapshot_behaviour_test.ts"
   },
-  "reuse": [],
-  "fixtures": [],
+  "reuse": [
+    {
+      "path": "extensions/models/_lib/amp_text.ts",
+      "what": "Reads every entry amp usage prints, refuses wording it does not know, and keeps account names, emails and keys out of labels"
+    },
+    {
+      "path": "extensions/models/_lib/amp_cli.ts",
+      "what": "Runs amp --no-color usage, the one program the app runs, with a fixed argument array and a 30-second limit"
+    },
+    {
+      "path": "extensions/models/_lib/snapshot.ts",
+      "what": "The stored snapshot schema, the verdict rules, the readings kept between snapshots and the pace from them"
+    },
+    {
+      "path": "extensions/models/_lib/settings.ts",
+      "what": "Reads and checks the settings, refusing one that does not fit by name without quoting it"
+    },
+    {
+      "path": "extensions/models/_lib/time.ts",
+      "what": "Periods, resets, instants and the minute and duration wording"
+    },
+    {
+      "path": "extensions/models/_lib/answer.ts",
+      "what": "The words of the ai usage pace answer"
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "extensions/models/_lib/fake_world.ts",
+      "what": "A fake amp, fake records of other behaviors, a fixed clock and a store, with invented names and figures"
+    }
+  ],
   "invariants": [
     {
       "id": "INV1",
-      "text": "Never changing model routing or provider connections (see #595)"
+      "text": "Never changing model routing or provider connections (see #595): the only program run is amp --no-color usage"
     },
     {
       "id": "INV2",
@@ -40,11 +80,19 @@
     },
     {
       "id": "INV3",
-      "text": "Never buying or topping up credits"
+      "text": "Never buying or topping up credits, or changing a plan"
     },
     {
       "id": "INV4",
-      "text": "Existing methods, inputs, settings and workflows keep their names and behaviour"
+      "text": "Existing methods, inputs, settings and workflows keep their names, defaults and behaviour, and a snapshot stored by an earlier version still reads"
+    },
+    {
+      "id": "INV5",
+      "text": "No account name, workspace name, email, home path, host name or credential is stored, logged or answered"
+    },
+    {
+      "id": "INV6",
+      "text": "No model is called"
     }
   ]
 }
