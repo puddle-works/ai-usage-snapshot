@@ -1,0 +1,50 @@
+{
+  "apiVersion": "puddleworks.dev/factory-profile/v1",
+  "kind": "FactoryProfile",
+  "extension": "@puddleworks/ai-usage-snapshot",
+  "home": {
+    "for": "Read each configured AI provider's remaining allowance and reset time, store them as one dated snapshot, and compare each with the share that should be left by now to say continue, slow down or switch, without changing any provider or calling a model.",
+    "never": [
+      "Never changing model routing or provider connections (see #595)",
+      "Never changing the setting that blocks Amp-billed inference",
+      "Never buying or topping up credits"
+    ]
+  },
+  "methods": [
+    {
+      "name": "run",
+      "model": "extensions/models/ai_usage_snapshot.ts",
+      "workflow": "workflows/workflow-ai-usage-snapshot.yaml",
+      "readOnly": false,
+      "serves": [
+        "3f5f747f-22e1-44a1-a06d-1eb5d11a1803",
+        "b8429351-bf22-449e-bd85-d12d5e5f627e"
+      ]
+    }
+  ],
+  "newMethods": {
+    "model": "extensions/models/ai_usage_snapshot.ts",
+    "workflow": "workflows/",
+    "tests": "extensions/models/ai_usage_snapshot_test.ts"
+  },
+  "reuse": [],
+  "fixtures": [],
+  "invariants": [
+    {
+      "id": "INV1",
+      "text": "Never changing model routing or provider connections (see #595)"
+    },
+    {
+      "id": "INV2",
+      "text": "Never changing the setting that blocks Amp-billed inference"
+    },
+    {
+      "id": "INV3",
+      "text": "Never buying or topping up credits"
+    },
+    {
+      "id": "INV4",
+      "text": "Existing methods, inputs, settings and workflows keep their names and behaviour"
+    }
+  ]
+}
